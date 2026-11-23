@@ -173,7 +173,27 @@ The biggest change in the final version is the step inwards on the top bracket m
 
 ## Where it's at
 
-I'm running the same process on the rear knuckles now: OptimumK load cases, linear runs to find the worst ones, then nonlinear runs for the joints.
+I'm running the same process on the rear knuckles now: OptimumK load cases, linear runs to find the worst ones, then nonlinear runs for the joints. They're also 7075, and designed around the same M8 12.9 bolts. The rear knuckles aren't passing yet, but I've put the results here as they are.
 
-![The 2027 rear knuckle in Onshape, with its two bolt-on brackets shown in grey and yellow](/projects/uprights-2027/rear-knuckle.png)
+![Two versions of the 2027 rear knuckle in Onshape: the first with its brackets bolted flat onto the faces of the knuckle, the second with the brackets set into recesses](/projects/uprights-2027/rear-flat-vs-inset.png)
+
+The first design had both brackets bolted flat onto the faces of the knuckle. These are its linear results:
+
+| Load case | Weak spot | Min SF |
+|---|---|---|
+| Max Accel | Fillet beside the lower bracket | 1.02 |
+| Kerb Strike | Top bracket, where it meets the knuckle | 1.04 |
+| 3g Bump | Top bracket, where it meets the knuckle | 1.19 |
+| Max Corner | Top bracket, where it meets the knuckle | 1.45 |
+| Max Brake | Fillet beside the lower bracket | 1.66 |
+
+Nothing failed outright, but every case was well short of the target of about 2. The biggest difference from the front is acceleration. On the front knuckle Max Accel hardly registered, but the weight moves onto the rear wheels under acceleration, so on the rear it's the worst case.
+
+![Ansys safety factor plot of the first rear knuckle design under Max Accel, minimum 1.02 at the fillet beside the lower bracket](/projects/uprights-2027/rear-flat-max-accel-sf.png)
+
+The second design sets both brackets into recesses. That's the same idea as the step inwards on the front knuckle's top bracket. The first Max Accel run on it came out worse, at 0.83, in a tight internal corner. That's a real failure, not a mesh effect. Some of the other load cases still fail on this design too, so we're strengthening it now.
+
+![Close-up Ansys safety factor plot of the second rear knuckle design under Max Accel, minimum 0.83 in a tight internal corner](/projects/uprights-2027/rear-inset-max-accel-sf.png)
+
+I'll update this page when the rear knuckles pass.
 
