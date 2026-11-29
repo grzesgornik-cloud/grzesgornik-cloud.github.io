@@ -1,6 +1,6 @@
 ---
 title: 2027 uprights
-summary: I ran most of the simulation on our new front knuckles, using linear runs to find the worst load case and nonlinear runs to check the bolted joints, and helped redesign them along the way.
+summary: I ran most of the simulation on our new front and rear knuckles, using linear runs to find the worst load case and nonlinear runs to check the bolted joints, and helped redesign them along the way.
 team: UCD Formula Student
 year: '2027'
 role: Simulation, and helping with the redesign
@@ -171,29 +171,23 @@ That version had other problems too. The steering mount was poor: the bolts didn
 
 The biggest change in the final version is the step inwards on the top bracket mount. The bracket now sits in a recess instead of meeting the knuckle at a sharp corner, which is exactly where the 0.77 was. On top of that, the bolt clearances are better all over, and the edges are rounded off. Even with the bigger bearings, the front knuckle with its brackets is 0.823 kg, down from 0.89 kg last year. That doesn't include the bearings or bolts.
 
-## Where it's at
+## The rear knuckles
 
-I'm running the same process on the rear knuckles now: OptimumK load cases, linear runs to find the worst ones, then nonlinear runs for the joints. They're also 7075, and designed around the same M8 12.9 bolts. The rear knuckles aren't passing yet, but I've put the results here as they are.
+I ran the same process on the rear knuckles: OptimumK load cases into a linear model, with the brackets bonded on. They're 7075 too, and designed around the same M8 12.9 bolts. The finished rear knuckle is 0.874 kg with both brackets.
 
-![Two versions of the 2027 rear knuckle in Onshape: the first with its brackets bolted flat onto the faces of the knuckle, the second with the brackets set into recesses](/projects/uprights-2027/rear-flat-vs-inset.png)
+![The original and final 2027 rear knuckles in Onshape. The original has both brackets bolted flat onto faces of the knuckle; the final one sets them into recesses, and the toe link arm widens where it meets the body](/projects/uprights-2027/rear-original-vs-final.png)
 
-The first design had both brackets bolted flat onto the faces of the knuckle. These are its linear results:
+The original design bolted both brackets flat onto faces of the knuckle. The final one sets them into recesses, the same idea as the step inwards on the front knuckle's top bracket, and the arm carrying the toe link bracket now widens where it joins the body.
 
-| Load case | Weak spot | Min SF |
-|---|---|---|
-| Max Accel | Fillet beside the lower bracket | 1.02 |
-| Kerb Strike | Top bracket, where it meets the knuckle | 1.04 |
-| 3g Bump | Top bracket, where it meets the knuckle | 1.19 |
-| Max Corner | Top bracket, where it meets the knuckle | 1.45 |
-| Max Brake | Fillet beside the lower bracket | 1.66 |
+| Load case | Weak spot (final) | Original SF | Final SF |
+|---|---|---|---|
+| Max Accel | Toe link bracket | 1.02 | 1.81 |
+| 3g Bump | Upper bracket | 1.19 | 2.30 |
+| Kerb Strike | Upper bracket | 1.04 | 2.45 |
+| Max Corner (outside) | Upper bracket | 1.45 | 3.79 |
+| Brake + Corner (outside) | Toe link bracket | – | 4.29 |
+| Max Brake | Toe link bracket | 1.66 | over 10 |
 
-Nothing failed outright, but every case was well short of the target of about 2. The biggest difference from the front is acceleration. On the front knuckle Max Accel hardly registered, but the weight moves onto the rear wheels under acceleration, so on the rear it's the worst case.
+The biggest difference from the front is acceleration. On the front knuckle Max Accel hardly registered, but on the rear the weight moves onto the wheels and the toe link pulls with about 2.8 kN, more than in any other case. It's still the worst case on the final design, at 1.81 on the toe link bracket. Braking is the opposite: the weight moves forward, so Max Brake barely loads the rear knuckle at all.
 
-![Ansys safety factor plot of the first rear knuckle design under Max Accel, minimum 1.02 at the fillet beside the lower bracket](/projects/uprights-2027/rear-flat-max-accel-sf.png)
-
-The second design sets both brackets into recesses. That's the same idea as the step inwards on the front knuckle's top bracket. The first Max Accel run on it came out worse, at 0.83, in a tight internal corner. That's a real failure, not a mesh effect. Some of the other load cases still fail on this design too, so we're strengthening it now.
-
-![Close-up Ansys safety factor plot of the second rear knuckle design under Max Accel, minimum 0.83 in a tight internal corner](/projects/uprights-2027/rear-inset-max-accel-sf.png)
-
-I'll update this page when the rear knuckles pass.
-
+The original design was well short of the target of about 2 in every case. On the way to the final version, one in-between design failed outright, at 0.83 under Max Accel in a tight internal corner, so the area around the toe link bracket was reworked again before it passed.
