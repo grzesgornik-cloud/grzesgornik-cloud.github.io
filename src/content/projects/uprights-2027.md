@@ -194,4 +194,10 @@ The biggest difference from the front is acceleration. On the front knuckle Max 
 
 The nonlinear runs moved the numbers in both directions. Max Accel went up to 2.12, because the bonded contact on the steering bracket had been giving a misleading result there. The 3g bump and kerb strike went down, to 1.91 and 1.90, with the minimum moving off the upper bracket and onto the knuckle itself, much like the bolted model moved the weak spot on the front. Every case still clears 1.8. The joints held as well: the bolts stayed at their 17.1 kN preload, the most any bracket slid was 0.04 mm in the 3g bump, and contact pressure under the upper bracket peaked at 169 MPa.
 
+Both bracket faces stay stuck around the bolts, with the outer edges only in near contact, the same pattern as on the front:
+
+![Ansys contact status on both rear bracket faces at full load in the nonlinear model: sticking around the bolts, near contact towards the edges](/projects/uprights-2027/rear-nl-contact-status.png)
+
+![Ansys contact pressure on both rear bracket faces at full load, highest in rings around the bolt holes](/projects/uprights-2027/rear-nl-contact-pressure.png)
+
 Braking goes the other way from acceleration: the weight moves forward, so Max Brake barely loads the rear knuckle. The original design's 1.66 in that case came from stress concentrations elsewhere on the part, which the redesign got rid of. On the way to the final version, one in-between design also failed outright, at 0.83 under Max Accel in a tight internal corner, so the area around the steering bracket was reworked again before it passed.
