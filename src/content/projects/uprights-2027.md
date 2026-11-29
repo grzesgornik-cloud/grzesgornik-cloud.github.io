@@ -13,7 +13,7 @@ cover: /projects/uprights-2027/new-front-view.png
 coverAlt: Front view of the final 2027 front knuckle in Onshape, with the bolt-on brackets shown see-through
 metrics:
   - value: '2.29'
-    label: front knuckle, lowest safety factor in the bolted model
+    label: front knuckle, lowest safety factor in the bolted model (target 1.8)
   - value: '1.90'
     label: rear knuckle, lowest safety factor in the bolted model (target 1.8)
   - value: 0.823 kg
@@ -62,11 +62,13 @@ I simulated both knuckles in two different ways, and they don't give quite the s
 
 **Nonlinear.** The brackets aren't actually glued on, though. They're held by bolts, and what matters is whether the clamping force stops them slipping. So the worst cases then go through a nonlinear model with the real joints in it: a pretensioned beam for each M8 bolt, and frictional contact at μ = 0.15 between each bracket and the knuckle, so the faces can stick, slide or separate. It runs in two steps. Step 1 tightens each bolt to 17.1 kN, and step 2 applies the load on top of that preload, which is how the joint sees it on the car. It's much slower to solve, so it only gets the cases that matter.
 
+For both knuckles the target was a minimum safety factor of 1.8 against yield, with 1.6 acceptable for abuse cases like a kerb strike.
+
 ## The front knuckle
 
 ### The first version
 
-The first version wasn't strong enough. In the linear runs, Brake + Corner came out at a minimum safety factor of 0.77 and the 3g bump at 1.10. Anything under 1 means the material yields, so that version would have failed on the car, and we were aiming for around 2.
+The first version wasn't strong enough. In the linear runs, Brake + Corner came out at a minimum safety factor of 0.77 and the 3g bump at 1.10. Anything under 1 means the material yields, so that version would have failed on the car, and the target was 1.8.
 
 Brake + Corner showed two problems. The plates of the lower pickup clevis were bending, with red patches along both of them:
 
@@ -165,7 +167,7 @@ The hand calculation agrees with the nonlinear result that both brackets stick. 
 
 ## The rear knuckle
 
-The rear knuckles went through the same process, with their own OptimumK loads. They're 7075 too, designed around the same M8 12.9 bolts, and the finished one is 0.874 kg with both brackets. The target for the rear was a safety factor of 1.8, with 1.6 acceptable for abuse cases like a kerb strike.
+The rear knuckles went through the same process, with their own OptimumK loads and the same targets. They're 7075 too, designed around the same M8 12.9 bolts, and the finished one is 0.874 kg with both brackets.
 
 ![The original and final 2027 rear knuckles in Onshape. The original has both brackets bolted flat onto faces of the knuckle; the final one sets them into recesses, and the toe link arm widens where it meets the body](/projects/uprights-2027/rear-original-vs-final.png)
 
@@ -194,4 +196,4 @@ The joints held as well. The bolts stayed at their 17.1 kN preload, the most any
 
 ## What's next
 
-With both knuckles passing in simulation, we're moving on to manufacturing checks before they go out to be CNC machined. I'll add photos of the machined parts here when they come back.
+With both knuckles passing in simulation, we're moving on to manufacturing checks before they go out to be CNC machined. That means adding relief chamfers at the bearing seats and fillets that make the parts easier to machine. I'll add photos of the machined parts here when they come back.
