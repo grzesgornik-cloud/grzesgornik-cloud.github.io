@@ -173,21 +173,25 @@ The biggest change in the final version is the step inwards on the top bracket m
 
 ## The rear knuckles
 
-I ran the same process on the rear knuckles: OptimumK load cases into a linear model, with the brackets bonded on. They're 7075 too, and designed around the same M8 12.9 bolts. The finished rear knuckle is 0.874 kg with both brackets.
+I ran the same process on the rear knuckles. All six load cases went through a linear model with the brackets bonded on, and then the three worst went through the nonlinear bolted model: frictional contact at μ = 0.15, and four bolts preloaded to 17.1 kN. The rear knuckles are 7075 too, designed around the same M8 12.9 bolts, and the finished one is 0.874 kg with both brackets. The target for the rear was a safety factor of 1.8, with 1.6 acceptable for abuse cases like a kerb strike.
 
 ![The original and final 2027 rear knuckles in Onshape. The original has both brackets bolted flat onto faces of the knuckle; the final one sets them into recesses, and the toe link arm widens where it meets the body](/projects/uprights-2027/rear-original-vs-final.png)
 
-The original design bolted both brackets flat onto faces of the knuckle. The final one sets them into recesses, the same idea as the step inwards on the front knuckle's top bracket, and the arm carrying the toe link bracket now widens where it joins the body.
+The original design bolted both brackets flat onto faces of the knuckle. The final one sets them into recesses, the same idea as the step inwards on the front knuckle's top bracket, and the arm carrying the steering bracket, which takes the toe link, now widens where it joins the body.
 
-| Load case | Weak spot (final) | Original SF | Final SF |
+| Load case | Original | Final, linear | Final, nonlinear |
 |---|---|---|---|
-| Max Accel | Toe link bracket | 1.02 | 1.81 |
-| 3g Bump | Upper bracket | 1.19 | 2.30 |
-| Kerb Strike | Upper bracket | 1.04 | 2.45 |
-| Max Corner (outside) | Upper bracket | 1.45 | 3.79 |
-| Brake + Corner (outside) | Toe link bracket | – | 4.29 |
-| Max Brake | Toe link bracket | 1.66 | over 10 |
+| Max Accel | 1.02 | 1.81 | 2.12 |
+| 3g Bump | 1.19 | 2.30 | 1.91 |
+| Kerb Strike | 1.04 | 2.45 | 1.90 |
+| Max Corner (outside) | 1.45 | 3.79 | – |
+| Brake + Corner (outside) | – | 4.29 | – |
+| Max Brake | 1.66 | over 10 | – |
 
-The biggest difference from the front is acceleration. On the front knuckle Max Accel hardly registered, but on the rear the weight moves onto the wheels and the toe link pulls with about 2.8 kN, more than in any other case. It's still the worst case on the final design, at 1.81 on the toe link bracket. Braking is the opposite: the weight moves forward, so Max Brake barely loads the rear knuckle at all.
+The biggest difference from the front is acceleration. On the front knuckle Max Accel hardly registered, but on the rear the weight moves onto the wheels and the toe link pulls with about 2.8 kN, more than in any other case. In the linear run it's the worst case, at 1.81 on the steering bracket.
 
-The original design was well short of the target of about 2 in every case. On the way to the final version, one in-between design failed outright, at 0.83 under Max Accel in a tight internal corner, so the area around the toe link bracket was reworked again before it passed.
+![Ansys safety factor plot of the final rear knuckle under Max Accel in the linear model, minimum 1.81 on the steering bracket where it meets the arm](/projects/uprights-2027/rear-final-max-accel-sf.png)
+
+The nonlinear runs moved the numbers in both directions. Max Accel went up to 2.12, because the bonded contact on the steering bracket had been giving a misleading result there. The 3g bump and kerb strike went down, to 1.91 and 1.90, with the minimum moving off the upper bracket and onto the knuckle itself, much like the bolted model moved the weak spot on the front. Every case still clears 1.8. The joints held as well: the bolts stayed at their 17.1 kN preload, the most any bracket slid was 0.04 mm in the 3g bump, and contact pressure under the upper bracket peaked at 169 MPa.
+
+Braking goes the other way from acceleration: the weight moves forward, so Max Brake barely loads the rear knuckle. The original design's 1.66 in that case came from stress concentrations elsewhere on the part, which the redesign got rid of. On the way to the final version, one in-between design also failed outright, at 0.83 under Max Accel in a tight internal corner, so the area around the steering bracket was reworked again before it passed.
