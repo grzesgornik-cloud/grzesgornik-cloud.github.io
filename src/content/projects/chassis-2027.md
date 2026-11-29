@@ -7,7 +7,7 @@ role: Chassis mechanical engineer, stiffness targeting
 tools:
   - Onshape
   - Ansys Mechanical (beam FEA)
-stage: Analysis
+stage: Manufacture
 cover: /projects/chassis-2027/chassis-render.png
 coverAlt: CAD render of the 2027 steel spaceframe chassis, with the main and front roll hoops in orange and suspension mounting brackets in teal
 metrics:
@@ -116,4 +116,4 @@ So the plan is to test it. We'll do a static torsion test on the real chassis, m
 
 ## Where it's at
 
-The chassis is in the final stages of analysis, and the next step is releasing it for manufacture.
+The design is finished and the tubing has been ordered. Next it gets cut and sent to the welder, while we finalise the mounts. Once it's built, the torsion test will show how close the real frame gets to 1,980 Nm/°.
