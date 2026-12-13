@@ -62,19 +62,19 @@ const X = (v: number) => (v / 100) * W, Y = (v: number) => (v / 100) * H;
 
 <style>
   .markup { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--s6); align-items: end; }
-  .plate { position: relative; margin: 0; background: var(--plate); border-radius: var(--radius); }
+  .plate { position: relative; margin: 0; background: var(--paper-2); border-radius: var(--radius); }
   .plate :global(img) { width: 100%; border-radius: var(--radius); }
   .leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-  line { stroke: #e2453f; stroke-width: var(--sw); stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 0.5s var(--ease) var(--d) forwards; }
+  line { stroke: var(--red); stroke-width: var(--sw); stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 0.5s var(--ease) var(--d) forwards; }
   .dot, .tag { position: absolute; opacity: 0; animation: show 0.3s var(--ease) var(--d) forwards; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: #e2453f; transform: translate(-50%, -50%); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); transform: translate(-50%, -50%); }
   .tag {
-    padding: var(--s1) var(--s2); border: 1.5px solid #e2453f; border-radius: var(--radius); background: var(--plate); color: #fff;
+    padding: var(--s1) var(--s2); border: 1.5px solid var(--red); border-radius: var(--radius); background: var(--paper); color: var(--ink);
     font-family: var(--sans); font-weight: 600; font-size: 1rem; line-height: 1.2; white-space: nowrap; transition: background-color 0.15s var(--ease);
   }
   .tag--left { transform: translate(-100%, -50%); }
   .tag--right { transform: translate(0, -50%); }
-  .tag.is-on { background: #e2453f; }
+  .tag.is-on { background: var(--red); color: #fff; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes show { to { opacity: 1; } }
 
