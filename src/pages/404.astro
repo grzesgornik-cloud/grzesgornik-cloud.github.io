@@ -6,24 +6,20 @@ const projects = await getProjects();
 ---
 <Base title="Page not found">
   <section class="wrap nf" aria-labelledby="nf-title">
-    <div class="msg" role="status">
-      <p class="label msg__head"><span>Race control</span><span>Message 404</span></p>
-      <p class="msg__body mono">Car GG · Turn 404 · Track limits<br /><span class="accent">Lap time deleted</span></p>
-    </div>
-
+    <p class="nf__code num" aria-hidden="true">404</p>
     <h1 id="nf-title">Page not found</h1>
-    <p class="nf__lead">Looks like this one went off at Turn 404. There's nothing at <code class="mono" id="nf-path">this address</code>, so the link might be wrong, or I've moved the page.</p>
+    <p class="nf__lead">Looks like this one went off at Turn 404. There's nothing at <code id="nf-path">this address</code>, so the link might be wrong, or I've moved the page.</p>
 
     <div class="nf__actions">
-      <a class="btn btn--primary" href="/"><Icon name="arrow-left" /> Back to the home page</a>
+      <a class="btn btn--ink" href="/"><Icon name="arrow-left" /> Back to the home page</a>
       <a class="btn" href="/#work">See my projects</a>
     </div>
 
     {projects.length > 0 && (
       <div class="nf__list">
-        <p class="label">Projects</p>
+        <h2>You might have been looking for</h2>
         <ul>
-          {projects.map((p) => <li><a href={`/projects/${p.id}/`}>{p.data.title} <Icon name="arrow-right" /></a></li>)}
+          {projects.map((p) => <li><a href={`/projects/${p.id}/`}><span>{p.data.title}</span><span class="small">{p.data.team}, {p.data.year}</span></a></li>)}
         </ul>
       </div>
     )}
@@ -36,16 +32,19 @@ const projects = await getProjects();
 </script>
 
 <style>
-  .nf { padding-block: var(--s9) var(--s10); max-width: 48rem; margin-left: max(var(--s5), calc((100% - var(--page)) / 2)); }
-  .msg { border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); margin-bottom: var(--s8); }
-  .msg__head { display: flex; justify-content: space-between; padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); }
-  .msg__body { padding: var(--s5) var(--s4); font-size: clamp(1rem, 2.4vw, 1.375rem); line-height: 1.6; text-transform: uppercase; letter-spacing: 0.04em; }
-  h1 { font-size: clamp(2.75rem, 8vw, 5.5rem); font-stretch: 122%; font-weight: 800; letter-spacing: -0.03em; line-height: 0.95; margin-bottom: var(--s5); }
-  .nf__lead { color: var(--muted); font-size: 1.125rem; margin-bottom: var(--s6); }
-  .nf__lead code { color: var(--text); overflow-wrap: anywhere; }
+  .nf { padding-block: var(--s8) var(--s10); }
+  .nf__code {
+    display: inline-block; font-size: clamp(5rem, 18vw, 12rem); font-weight: 600; line-height: 0.9; letter-spacing: -0.03em;
+    color: transparent; -webkit-text-stroke: 1.5px var(--ink); margin-bottom: var(--s5);
+    text-decoration: line-through var(--red) 3px;
+  }
+  h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 600; letter-spacing: -0.02em; line-height: 0.95; margin-bottom: var(--s5); }
+  .nf__lead { font-size: 1.25rem; max-width: 38rem; margin-bottom: var(--s6); }
+  .nf__lead code { font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; background: var(--paper-2); padding: 0 var(--s1); border-radius: var(--radius); overflow-wrap: anywhere; }
   .nf__actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
-  .nf__list { margin-top: var(--s8); }
-  .nf__list ul { list-style: none; margin: var(--s4) 0 0; padding: 0; border-top: 1px solid var(--line); }
-  .nf__list a { display: flex; justify-content: space-between; align-items: center; padding-block: var(--s4); border-bottom: 1px solid var(--line); text-decoration: none; font-size: 1.125rem; }
-  .nf__list a:hover { color: var(--accent); }
+  .nf__list { margin-top: var(--s9); max-width: 48rem; }
+  .nf__list h2 { font-size: 1.5rem; margin-bottom: var(--s4); }
+  .nf__list ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .nf__list a { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s2) var(--s4); padding-block: var(--s4); border-bottom: 1px solid var(--rule); text-decoration: none; font-family: var(--sans); font-size: 1.375rem; font-weight: 500; }
+  .nf__list a:hover span:first-child { color: var(--red); text-decoration: underline; }
 </style>

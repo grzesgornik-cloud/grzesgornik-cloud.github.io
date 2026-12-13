@@ -21,7 +21,9 @@ The site rebuilds and is live about two minutes later.
    Photo paths look like `/projects/<project-name>/photo.jpg`.
 3. Commit to `main`.
 
-Contact details, the timing strip numbers and the About section live in `src/data/profile.json` (also editable under **Profile and contact** in Pages CMS). To replace the CV, upload a new PDF to `public/cv/` with the same file name.
+Contact details and the About section live in `src/data/profile.json` (also editable under **Profile and contact** in Pages CMS). To replace the CV, upload a new PDF to `public/cv/` with the same file name.
+
+The home page draws up the first project in the list (lowest **order**) that has a cover photo and key numbers: its numbers become the numbered notes beside the picture. The balloon positions are set in `src/components/Markup.astro` and are tuned for the chassis render.
 
 ## Warning system
 
@@ -58,9 +60,12 @@ node scripts/check-site.mjs dist
 
 ## Design rules
 
-- Colours: graphite neutrals + one accent `#3DAA78` (green = personal best on a timing screen).
-- One corner radius: `4px` (`--radius`).
+The site is drawn like an engineering drawing: drafting film, drawing ink, and one red pen for mark-ups.
+
+- Colours: paper `#EEF0EB`, ink `#1B2330`, and one accent, red pen `#C22A2A`. Red only marks things: the current stage, the callouts, the thing you're pointing at.
+- One corner radius: `2px` (`--radius`).
 - Spacing scale only: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128 px (`--s1`–`--s10`).
-- Type: Archivo (expanded for headlines) and JetBrains Mono for labels and numbers.
+- Type: Barlow Semi Condensed (DIN-style lettering) for headings, numbers and labels; Source Serif 4 for reading text. Sentence case everywhere, no all-caps labels.
+- Contact details and project specs sit in a title block, like the corner of a drawing.
 - Icons: Tabler outline SVGs in `src/icons/`.
-- Motion: sector bars draw in once, the project photo carries across pages, the lightbox fades in. All of it switches off with "reduce motion".
+- Motion: the callouts on the home page draw in once, the project photo carries across pages, the lightbox fades in. All of it switches off with "reduce motion".

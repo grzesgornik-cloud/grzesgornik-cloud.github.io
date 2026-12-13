@@ -1,0 +1,95 @@
+---
+// A screenshot marked up like a checked drawing: numbered balloons with leader
+// lines point at the part, and the notes beside it say what the number is.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Note { value: string; label: string }
+// Where each balloon sits (b) and where its leader line lands (p), in % of the image.
+// Tuned for the 2027 chassis render; they still land on the part for most CAD views.
+interface Anchor { bx: number; by: number; px: number; py: number }
+interface Props { image: ImageMetadata; alt: string; title: string; notes: Note[]; anchors?: Anchor[] }
+
+const defaults: Anchor[] = [
+  { bx: 18, by: 90, px: 41, py: 77 },
+  { bx: 91, by: 20, px: 92.5, py: 61 },
+  { bx: 26, by: 12, px: 46.5, py: 13 },
+];
+const { image, alt, title, notes, anchors = defaults } = Astro.props;
+const marks = notes.slice(0, anchors.length).map((n, i) => ({ ...n, ...anchors[i], n: i + 1 }));
+// The leader lines are drawn in the image's own pixel space so they never stretch.
+const W = image.width, H = image.height;
+const X = (v: number) => (v / 100) * W, Y = (v: number) => (v / 100) * H;
+---
+<div class="markup">
+  <figure class="plate">
+    <Image src={image} alt={alt} widths={[800, 1400, 2000]} sizes="(max-width: 60rem) 100vw, 66vw" loading="eager" fetchpriority="high" />
+    <svg class="leaders" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" style={`--sw:${(W / 560).toFixed(2)}`}>
+      {marks.map((m, i) => (
+        <line x1={X(m.bx)} y1={Y(m.by)} x2={X(m.px)} y2={Y(m.py)} pathLength="1" style={`--d:${0.35 + i * 0.25}s`} data-mark={m.n} />
+      ))}
+    </svg>
+    {marks.map((m, i) => (
+      <>
+        <span class="dot" style={`left:${m.px}%;top:${m.py}%;--d:${0.75 + i * 0.25}s`} data-mark={m.n} aria-hidden="true"></span>
+        <span class="balloon" style={`left:${m.bx}%;top:${m.by}%;--d:${0.25 + i * 0.25}s`} data-mark={m.n} aria-hidden="true">{m.n}</span>
+      </>
+    ))}
+  </figure>
+  <div class="side">
+  <p class="side__title">{title}</p>
+  <ol class="notes">
+    {marks.map((m) => (
+      <li data-mark={m.n}>
+        <span class="notes__n" aria-hidden="true">{m.n}</span>
+        <span class="notes__value num">{m.value}</span>
+        <span class="notes__label">{m.label}</span>
+      </li>
+    ))}
+  </ol>
+  </div>
+</div>
+
+<script>
+  // Pointing at a note picks out its balloon on the drawing.
+  document.querySelectorAll<HTMLElement>('.markup').forEach((box) => {
+    box.querySelectorAll<HTMLElement>('.notes li').forEach((li) => {
+      const set = (on: boolean) => box.querySelectorAll(`[data-mark="${li.dataset.mark}"]`).forEach((el) => el.classList.toggle('is-on', on));
+      li.addEventListener('mouseenter', () => set(true));
+      li.addEventListener('mouseleave', () => set(false));
+    });
+  });
+</script>
+
+<style>
+  .markup { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--s6); align-items: end; }
+  .plate { position: relative; margin: 0; background: var(--plate); border-radius: var(--radius); }
+  .plate :global(img) { width: 100%; border-radius: var(--radius); }
+  .leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  line { stroke: #e2453f; stroke-width: var(--sw); stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 0.5s var(--ease) var(--d) forwards; }
+  .dot, .balloon { position: absolute; transform: translate(-50%, -50%); opacity: 0; animation: show 0.3s var(--ease) var(--d) forwards; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #e2453f; }
+  .balloon {
+    display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%;
+    border: 1.5px solid #e2453f; background: var(--plate); color: #fff;
+    font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; transition: background-color 0.15s var(--ease);
+  }
+  .balloon.is-on { background: #e2453f; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes show { to { opacity: 1; } }
+
+  .side__title { font-family: var(--sans); font-size: 1.25rem; font-weight: 600; padding-bottom: var(--s3); }
+  .notes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .notes li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); column-gap: var(--s3); padding-block: var(--s4); border-bottom: 1px solid var(--rule); }
+  .notes__n {
+    grid-row: span 2; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; margin-top: 0.3rem;
+    border: 1.5px solid var(--red); border-radius: 50%; color: var(--red); font-family: var(--sans); font-weight: 600; font-size: 0.9375rem;
+  }
+  .notes__value { font-size: clamp(1.75rem, 2.6vw, 2.25rem); font-weight: 600; line-height: 1.1; }
+  .notes__label { font-size: 1rem; line-height: 1.45; color: var(--ink-2); }
+
+  @media (max-width: 60rem) {
+    .markup { grid-template-columns: 1fr; }
+    .balloon { width: 1.75rem; height: 1.75rem; font-size: 0.9375rem; }
+  }
+</style>

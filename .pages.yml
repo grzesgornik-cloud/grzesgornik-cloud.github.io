@@ -60,6 +60,7 @@ content:
         type: string
       - name: metrics
         label: Key numbers (max 3)
+        description: Shown at the top of the project page. The first project in the list also has these drawn on its cover photo on the home page.
         type: object
         list: { max: 3 }
         fields:
@@ -116,15 +117,6 @@ content:
       - { name: phone, label: Phone, description: Leave empty to keep it off the site., type: string }
       - { name: linkedin, label: LinkedIn URL, type: string }
       - { name: cv, label: CV link, description: Upload a new PDF to public/cv/ with the same name to replace it., type: string }
-      - name: timing
-        label: Timing strip (3 numbers)
-        type: object
-        list: { min: 3, max: 3 }
-        fields:
-          - { name: label, label: Label, type: string }
-          - { name: value, label: Number, type: string }
-          - { name: unit, label: Unit, type: string }
-          - { name: note, label: Note, type: string }
       - { name: about, label: About paragraphs, type: text, list: true }
       - name: now
         label: Right now (short list beside About)

@@ -2,38 +2,46 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import StageBar from './StageBar.astro';
-import Icon from './Icon.astro';
 import { img } from '../data/images';
 interface Props { project: CollectionEntry<'projects'>; eager?: boolean }
 const { project, eager = false } = Astro.props;
 const p = project.data;
+const lead = p.metrics[0];
 ---
-<article class="card">
-  <a class="card__link" href={`/projects/${project.id}/`}>
-    <div class="card__media" style={`view-transition-name: cover-${project.id}`}>
+<article class="row">
+  <a class="row__link" href={`/projects/${project.id}/`}>
+    <div class="row__media" style={`view-transition-name: cover-${project.id}`}>
       {p.cover
-        ? <Image src={img(p.cover)} alt={p.coverAlt} widths={[480, 800, 1200]} sizes="(max-width: 48rem) 100vw, 50vw" loading={eager ? 'eager' : 'lazy'} />
-        : <div class="card__nophoto label">Photos to come</div>}
-      {p.draft && <span class="card__draft label">Draft · preview only</span>}
+        ? <Image src={img(p.cover)} alt={p.coverAlt} widths={[480, 800, 1200]} sizes="(max-width: 52rem) 100vw, 40vw" loading={eager ? 'eager' : 'lazy'} />
+        : <p class="row__nophoto small">Photos to come</p>}
+      {p.draft && <span class="row__draft">Draft, only visible in preview</span>}
     </div>
-    <div class="card__body">
-      <p class="label">{p.team} · {p.year}</p>
-      <h3>{p.title} <Icon name="arrow-up-right" /></h3>
-      <p class="card__summary">{p.summary}</p>
-      <StageBar stage={p.stage} compact />
+    <div class="row__body">
+      <p class="small">{p.team}, {p.year}</p>
+      <h3>{p.title}</h3>
+      <p class="row__summary">{p.summary}</p>
+      {lead && <p class="row__lead"><span class="num">{lead.value}</span> {lead.label}</p>}
+      <StageBar stage={p.stage} />
+      <span class="row__more">Read the write-up</span>
     </div>
   </a>
 </article>
 
 <style>
-  .card__link { display: grid; gap: var(--s5); text-decoration: none; }
-  .card__media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
-  .card__media :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
-  .card__nophoto { display: grid; place-items: center; height: 100%; }
-  .card__draft { position: absolute; top: var(--s3); left: var(--s3); padding: var(--s1) var(--s2); background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--text); }
-  .card__body { display: grid; gap: var(--s3); }
-  h3 { display: flex; align-items: center; gap: var(--s2); font-size: 1.5rem; }
-  h3 :global(.icon) { color: var(--muted); transition: transform 0.2s var(--ease), color 0.2s var(--ease); }
-  .card__link:hover h3 :global(.icon) { color: var(--accent); transform: translate(2px, -2px); }
-  .card__summary { color: var(--muted); max-width: 34rem; margin-bottom: var(--s2); }
+  .row { border-top: 1px solid var(--rule); }
+  .row__link { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s6) var(--s7); padding-block: var(--s7); text-decoration: none; color: inherit; }
+  .row__media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); background: var(--paper-2); }
+  .row__media :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s var(--ease); }
+  .row__link:hover .row__media :global(img) { transform: scale(1.015); }
+  .row__nophoto { display: grid; place-items: center; height: 100%; }
+  .row__draft { position: absolute; top: var(--s3); left: var(--s3); padding: var(--s1) var(--s2); background: var(--paper); border: 1px solid var(--red); border-radius: var(--radius); color: var(--red); font-family: var(--sans); font-size: 0.9375rem; }
+  .row__body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s4); padding-top: var(--s1); }
+  h3 { font-size: clamp(1.75rem, 3vw, 2.375rem); font-weight: 600; margin-top: calc(-1 * var(--s2)); }
+  .row__summary { max-width: 34rem; }
+  .row__lead { font-family: var(--sans); font-size: 1.0625rem; color: var(--ink-2); border-left: 2px solid var(--red); padding-left: var(--s3); }
+  .row__lead .num { font-size: 1.375rem; font-weight: 600; color: var(--ink); margin-right: var(--s1); }
+  .row__more { margin-top: auto; padding-top: var(--s2); font-family: var(--sans); font-weight: 600; font-size: 1.0625rem; text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 0.2em; }
+  .row__link:hover .row__more { color: var(--red); text-decoration-color: var(--red); }
+  .row__link:hover h3 { color: var(--ink); }
+  @media (max-width: 52rem) { .row__link { grid-template-columns: 1fr; gap: var(--s5); padding-block: var(--s6); } }
 </style>

@@ -10,24 +10,6 @@
   "phone": "",
   "linkedin": "https://www.linkedin.com/in/grzegorz-gornik-89a62b2b8/",
   "cv": "/cv/Grzegorz_Gornik_CV.pdf",
-  "timing": [
-    {
-      "label": "2027 chassis",
-      "value": "+68%",
-      "note": "torsional stiffness at the same frame mass"
-    },
-    {
-      "label": "2026 accumulator",
-      "value": "−8 kg",
-      "note": "after moving from steel to aluminium"
-    },
-    {
-      "label": "Chassis stiffness",
-      "value": "1,980",
-      "unit": "Nm/°",
-      "note": "against a 1,750 Nm/° target"
-    }
-  ],
   "about": [
     "I'm a third-year Mechanical Engineering student at UCD with one ambition: to design and build high-performance components for motorsport.",
     "That drive comes from my time on UCD Formula Student. I'm on the chassis team, and I've been heavily involved in our first full chassis redesign, including the framework we now use to set torsional stiffness targets from the suspension. Before that, I designed and optimised suspension mounts and worked with the powertrain team on the mechanical design of our 2026 accumulator. Formula Student has shown me what it's like to work under real constraints, designing for weight, cost, packaging, manufacturability and a strict timeline. I can't wait to keep learning and help build an even better 2027 car.",
