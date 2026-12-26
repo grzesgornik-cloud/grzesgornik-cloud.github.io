@@ -141,3 +141,7 @@ p { margin: 0; }
 .compare > p::after { content: ''; position: absolute; inset-block: 0; left: var(--pos, 50%); width: 2px; margin-left: -1px; background: var(--red); pointer-events: none; }
 .compare__labels { display: flex; justify-content: space-between; gap: var(--s4); margin-top: var(--s2); font-family: var(--sans); font-size: 0.9375rem; color: var(--ink-2); }
 .compare__range { width: 100%; margin-top: var(--s3); accent-color: var(--red); cursor: ew-resize; }
+
+/* ---------- Tables that are numbers after the first column ---------- */
+.prose .nums td:nth-child(n+2) { font-family: var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 720px) { .prose .nums td:nth-child(n+2) { min-width: 0; } .prose .nums th, .prose .nums td { padding-right: var(--s2); } }
