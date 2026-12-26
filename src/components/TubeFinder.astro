@@ -1,0 +1,337 @@
+---
+// The tube calculator and the full sweep, shown at the end of the 2027 chassis page.
+// Everything is drawn once at build time, then redrawn in the browser when a setting changes.
+import Icon from './Icon.astro';
+import { allSizes, defaults, failed, frameSizes, hoopSizes, num, plot, size, solve, versusOurs, versusTarget } from '../data/tubes';
+
+const o = defaults();
+const r = solve(o);
+const best = r.best!;
+const cell = (a: string, b: string) => r.all.find((d) => d.a === a && d.b === b);
+---
+<section class="wrap finder" aria-label="Tube calculator and sweep results">
+  <div class="finder__top">
+    <form class="finder__controls" onsubmit="return false">
+      <h3>Find the lightest tubes</h3>
+      <div class="field">
+        <label for="tf-target">Target stiffness, Nm/°</label>
+        <input id="tf-target" class="num big" type="number" inputmode="numeric" min="1000" max="4500" step="10" value={o.target} />
+        <input id="tf-slide" type="range" min="1400" max="4000" step="10" value={o.target} aria-label="Target stiffness slider" />
+      </div>
+
+      <div data-result aria-live="polite">
+        <dl class="tblock pick-block" data-found>
+          <div><dt>Hoops and harness bar</dt><dd data-out="a">{size(best.a)} mm</dd></div>
+          <div><dt>Rest of the frame</dt><dd data-out="b">{size(best.b)} mm</dd></div>
+          <div><dt>Stiffness</dt><dd><span data-out="k">{num(best.k)}</span> Nm/°<small data-out="vs">{versusTarget(best, o.target)}</small></dd></div>
+          <div><dt>Tube mass</dt><dd data-out="mass">{num(best.mass, 1)} kg</dd></div>
+        </dl>
+        <p class="note" data-out="note">{versusOurs(best, r.ours)}</p>
+      </div>
+
+      <details>
+        <summary>More settings</summary>
+        <div class="field">
+          <label for="tf-measure">Stiffness to use</label>
+          <select id="tf-measure">
+            <option value="mean">Average of both load cases</option>
+            <option value="min">The weaker load case</option>
+            <option value="front">Front loaded only</option>
+            <option value="rear">Rear loaded only</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tf-tol">How far under target still counts, %</label>
+          <input id="tf-tol" type="number" min="0" max="20" step="0.5" value={o.tolerance} />
+        </div>
+        <div class="pair">
+          <div class="field"><label for="tf-la">Hoops and bar, m</label><input id="tf-la" type="number" min="0" step="0.01" value={o.lengthA} /></div>
+          <div class="field"><label for="tf-lb">Everything else, m</label><input id="tf-lb" type="number" min="0" step="0.1" value={o.lengthB} /></div>
+        </div>
+        <fieldset>
+          <legend>Sizes you can get</legend>
+          <div class="sizes">
+            {allSizes.map((t) => <label><input type="checkbox" value={t} checked /> {size(t)}</label>)}
+          </div>
+        </fieldset>
+      </details>
+    </form>
+
+    <figure class="finder__chart">
+      <div class="plot" data-plot>
+        <svg viewBox="0 0 760 480" role="img" aria-label="Scatter chart of torsional stiffness against tube mass for the 79 solved tube pairs. The same values are in the table below." set:html={plot(r, o, 760, 480).svg} />
+        <div class="tip" data-tip hidden></div>
+      </div>
+      <figcaption>
+        <span><i class="key key--pick"></i>Lightest pair that reaches the target</span>
+        <span><i class="key key--ours"></i>Our frame</span>
+        <span><i class="key key--front"></i>Best stiffness for the mass</span>
+        <span><i class="key key--hollow"></i>Needs checking, or switched off</span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="block" data-alts>
+    <h3>The next lightest options</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Next lightest options">
+      <table>
+        <thead><tr><th>Hoops and harness bar</th><th>Rest of the frame</th><th class="r">Stiffness, Nm/°</th><th class="r">Against target</th><th class="r">Tube mass, kg</th><th class="r">Extra mass, kg</th></tr></thead>
+        <tbody data-rows>
+          {r.meets.slice(1, 6).map((d) => (
+            <tr><td>{size(d.a)}{d.ours && <span> (ours)</span>}</td><td>{size(d.b)}</td><td class="r">{num(d.k)}</td><td class="r">{versusTarget(d, o.target)}</td><td class="r">{num(d.mass, 1)}</td><td class="r">+{num(d.mass - best.mass, 1)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block__head">
+      <h3>The whole sweep</h3>
+      <fieldset class="switch">
+        <legend class="sr-only">Value to show</legend>
+        <label><input type="radio" name="tf-show" value="k" checked /><span>Stiffness, Nm/°</span></label>
+        <label><input type="radio" name="tf-show" value="mass" /><span>Tube mass, kg</span></label>
+        <label><input type="radio" name="tf-show" value="per" /><span>Nm/° per kg</span></label>
+      </fieldset>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Whole sweep, scrolls sideways">
+      <table class="sweep">
+        <thead>
+          <tr><td class="corner">Hoops and harness bar down, the rest across</td>{frameSizes.map((b) => <th scope="col" data-b={b}>{size(b)}</th>)}</tr>
+        </thead>
+        <tbody>
+          {hoopSizes.map((a) => (
+            <tr>
+              <th scope="row" data-a={a}>{size(a)}</th>
+              {frameSizes.map((b) => {
+                const d = cell(a, b);
+                if (d) return <td class:list={{ ours: d.ours, best: d === best, check: d.check }} data-cell={`${a}|${b}`}>{num(d.k)}</td>;
+                return failed(a, b) ? <td class="none"><abbr title="Did not solve">×</abbr></td> : <td class="none"></td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Darker is higher. The red box is the calculator’s pick and the black box is our frame. A cross means the pair didn’t solve, and a blank means the hoop tube would be smaller than the rest of the frame, which we ruled out.</p>
+  </div>
+
+  <details class="about">
+    <summary>About the numbers</summary>
+    <ul>
+      <li>Every pair is the same frame in the same Ansys beam model, with only the tube sizes changed.</li>
+      <li>Mass is tube length times mass per metre, for steel at 7,850 kg/m³. The lengths are estimates from the beam model, 5.02 m for the hoops and harness bar and 32 m for everything else, before any notching. The mounts aren’t included.</li>
+      <li>The shoulder harness bar always takes the same size as the roll hoops.</li>
+      <li>35 × 2.5 with 35 × 2 looks too good next to its neighbours, and the pairs around it didn’t solve. It needs checking on its own before anyone relies on it.</li>
+    </ul>
+    <button type="button" class="btn" data-csv><Icon name="download" /> Download the sweep (.csv)</button>
+  </details>
+</section>
+
+<script>
+  import { csv, defaults, num, plot, same, size, solve, versusOurs, versusTarget, type Design, type Measure, type Plot } from '../data/tubes';
+
+  const root = document.querySelector<HTMLElement>('.finder');
+  if (root) {
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const field = (id: string) => $<HTMLInputElement>(`#${id}`);
+    const o = defaults();
+    let r = solve(o), drawn: Plot = { svg: '', points: [] };
+    const out = (k: string, text: string) => { $(`[data-out="${k}"]`).textContent = text; };
+    const box = $<HTMLElement>('[data-plot]'), svg = $<SVGSVGElement>('[data-plot] svg'), tip = $<HTMLElement>('[data-tip]');
+
+    const chart = () => {
+      const w = Math.round(box.clientWidth), h = w < 520 ? 400 : 480;
+      if (!w) return;
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      drawn = plot(r, o, w, h);
+      svg.innerHTML = drawn.svg;
+    };
+
+    const table = () => {
+      const show = $<HTMLInputElement>('input[name="tf-show"]:checked').value;
+      const value = (d: Design) => (show === 'mass' ? d.mass : show === 'per' ? d.k / d.mass : d.k);
+      const vals = r.all.filter((d) => !d.check).map(value), lo = Math.min(...vals), hi = Math.max(...vals);
+      for (const d of r.all) {
+        const td = $<HTMLElement>(`[data-cell="${d.a}|${d.b}"]`), v = value(d);
+        td.textContent = num(v, show === 'k' ? 0 : 1);
+        // Tops out at 45% ink so the figures stay readable on every cell.
+        td.style.setProperty('--shade', `${(Math.min(1, (v - lo) / (hi - lo || 1)) * 45).toFixed(1)}%`);
+        td.classList.toggle('best', same(d, r.best));
+        td.classList.toggle('off', !d.ok);
+      }
+    };
+
+    const update = () => {
+      r = solve(o);
+      const b = r.best;
+      $<HTMLElement>('[data-found]').hidden = !b;
+      $<HTMLElement>('[data-alts]').hidden = r.meets.length < 2;
+      if (b) {
+        out('a', `${size(b.a)} mm`); out('b', `${size(b.b)} mm`); out('k', num(b.k)); out('vs', versusTarget(b, o.target)); out('mass', `${num(b.mass, 1)} kg`);
+        out('note', (b.check ? 'This pair still needs checking on its own, so treat it with care. ' : '') + versusOurs(b, r.ours));
+        const body = $<HTMLElement>('[data-rows]');
+        body.replaceChildren(...r.meets.slice(1, 6).map((d) => {
+          const tr = document.createElement('tr');
+          const cells = [size(d.a) + (d.ours ? ' (ours)' : ''), size(d.b), num(d.k), versusTarget(d, o.target), num(d.mass, 1), `+${num(d.mass - b.mass, 1)}`];
+          tr.append(...cells.map((text, i) => { const td = document.createElement('td'); td.textContent = text; if (i > 1) td.className = 'r'; return td; }));
+          return tr;
+        }));
+      } else {
+        const top = r.all.filter((d) => d.ok).sort((p, q) => q.k - p.k)[0];
+        out('note', top ? `None of these pairs reach ${num(o.target)} Nm/°. The stiffest is ${size(top.a)} with ${size(top.b)}, at ${num(top.k)} Nm/°.` : 'No pairs left. Tick a few more sizes under More settings.');
+      }
+      tip.hidden = true;
+      chart(); table();
+    };
+
+    const target = field('tf-target'), slide = field('tf-slide');
+    // Half-typed or empty boxes keep the last good value until there's a number to use.
+    const read = (el: HTMLInputElement, lo: number, hi: number, set: (v: number) => void) => el.addEventListener('input', () => {
+      const v = parseFloat(el.value);
+      if (Number.isFinite(v) && v >= lo && v <= hi) { set(v); update(); }
+    });
+    read(target, 500, 6000, (v) => { o.target = v; slide.value = String(v); });
+    read(slide, 0, 6000, (v) => { o.target = v; target.value = String(v); });
+    read(field('tf-tol'), 0, 20, (v) => { o.tolerance = v; });
+    read(field('tf-la'), 0, 100, (v) => { o.lengthA = v; });
+    read(field('tf-lb'), 0, 500, (v) => { o.lengthB = v; });
+    $<HTMLSelectElement>('#tf-measure').addEventListener('change', (e) => { o.measure = (e.target as HTMLSelectElement).value as Measure; update(); });
+    $('.sizes').addEventListener('change', (e) => { const c = e.target as HTMLInputElement; c.checked ? o.off.delete(c.value) : o.off.add(c.value); update(); });
+    root.querySelectorAll('input[name="tf-show"]').forEach((el) => el.addEventListener('change', table));
+
+    // The nearest point answers, so you don't have to land on the dot itself.
+    const point = (e: PointerEvent) => {
+      const at = svg.getBoundingClientRect(), x = e.clientX - at.left, y = e.clientY - at.top;
+      const near = drawn.points.map((p) => ({ p, d: Math.hypot(p.x - x, p.y - y) })).sort((p, q) => p.d - q.d)[0];
+      svg.querySelector('.ring')?.remove();
+      if (!near || near.d > 28) { tip.hidden = true; return; }
+      const { d } = near.p;
+      const strong = document.createElement('strong');
+      strong.textContent = `${num(d.k)} Nm/°, ${num(d.mass, 1)} kg`;
+      const extra = d.ours ? ', our frame' : d.check ? ', needs checking' : !d.ok ? ', switched off' : '';
+      tip.replaceChildren(strong, `${size(d.a)} hoops, ${size(d.b)} elsewhere${extra}`);
+      tip.hidden = false;
+      tip.style.left = `${Math.max(0, Math.min(near.p.x - tip.offsetWidth / 2, box.clientWidth - tip.offsetWidth))}px`;
+      tip.style.top = `${near.p.y - tip.offsetHeight - 14 < 0 ? near.p.y + 16 : near.p.y - tip.offsetHeight - 14}px`;
+      svg.insertAdjacentHTML('beforeend', `<circle class="ring" cx="${near.p.x}" cy="${near.p.y}" r="10"/>`);
+    };
+    svg.addEventListener('pointermove', point);
+    svg.addEventListener('pointerdown', point);
+    svg.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { tip.hidden = true; svg.querySelector('.ring')?.remove(); } });
+
+    $('[data-csv]').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv(solve(defaults()))], { type: 'text/csv' }));
+      a.download = 'chassis-tube-sweep.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+
+    new ResizeObserver(chart).observe(box);
+    update();
+  }
+</script>
+
+<style is:global>
+  .finder { padding-bottom: var(--s9); font-family: var(--sans); }
+  .finder [hidden] { display: none; }
+  .finder__top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s6); align-items: start; padding-top: var(--s5); border-top: 1px solid var(--ink); }
+  .finder h3 { font-size: 1.5rem; }
+  .finder__controls { display: grid; gap: var(--s5); }
+  .finder .field { display: grid; gap: var(--s2); }
+  .finder label, .finder legend { font-size: 1.0625rem; line-height: 1.3; }
+  .finder input[type='number'], .finder select {
+    width: 100%; min-height: 2.75rem; padding: var(--s2) var(--s3); font: 500 1.0625rem/1.2 var(--sans); font-variant-numeric: tabular-nums;
+    color: var(--ink); background: transparent; border: 1px solid var(--rule-strong); border-radius: var(--radius);
+  }
+  .finder input.big { font-size: 2rem; font-weight: 600; border-color: var(--ink); }
+  .finder input[type='range'] { width: 100%; min-height: 1.75rem; margin: 0; accent-color: var(--red); cursor: ew-resize; }
+  .finder .pick-block { grid-template-columns: 1fr 1fr; }
+  .finder .pick-block small { display: block; font-size: 0.9375rem; font-weight: 400; color: var(--ink-2); }
+  .finder .note { margin-top: var(--s3); font-size: 1.0625rem; line-height: 1.45; color: var(--ink-2); max-width: 44rem; }
+  .finder summary { cursor: pointer; font-size: 1.0625rem; font-weight: 500; padding-block: var(--s2); }
+  .finder summary:hover { color: var(--red); }
+  .finder__controls details[open] { display: grid; gap: var(--s4); }
+  .finder__controls details[open] > :not(summary) { margin-top: var(--s4); }
+  .finder .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+  .finder fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .finder .sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); margin-top: var(--s2); }
+  .finder .sizes label { display: flex; align-items: center; gap: var(--s2); min-height: 2.25rem; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .finder .sizes input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--ink); }
+
+  .finder__chart { margin: 0; }
+  .finder .plot { position: relative; }
+  .finder .plot svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+  .finder .plot text { font-family: var(--sans); font-size: 14px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .finder .plot .name { fill: var(--ink); }
+  .finder .plot .grid { stroke: var(--rule); }
+  .finder .plot .axis { stroke: var(--ink); }
+  .finder .plot .front { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+  .finder .plot .target { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+  .finder .plot .target-label, .finder .plot .ours-label { fill: var(--ink); font-weight: 500; stroke: var(--paper); stroke-width: 4; paint-order: stroke; }
+  .finder .plot .dot { fill: #7b838c; stroke: var(--paper); stroke-width: 1.5; }
+  .finder .plot .dot--hollow { fill: var(--paper); stroke: #7b838c; }
+  .finder .plot .ours { fill: var(--ink); stroke: var(--paper); stroke-width: 2; }
+  .finder .plot .pick { fill: var(--red); stroke: var(--paper); stroke-width: 2; }
+  .finder .plot .pick--check { fill: var(--paper); stroke: var(--red); }
+  .finder .plot .lead { stroke: var(--red); stroke-width: 1.5; }
+  .finder .plot .lead--ours { stroke: var(--ink); stroke-width: 1; }
+  .finder .plot .tag { fill: var(--paper); stroke: var(--red); stroke-width: 1.5; }
+  .finder .plot .tag-label { fill: var(--ink); font-weight: 600; font-size: 15px; }
+  .finder .plot .ring { fill: none; stroke: var(--ink); stroke-width: 1.5; pointer-events: none; }
+  .finder .tip { position: absolute; z-index: 1; pointer-events: none; padding: var(--s2) var(--s3); background: var(--ink); color: var(--paper); border-radius: var(--radius); font-size: 0.9375rem; line-height: 1.35; white-space: nowrap; }
+  .finder .tip strong { display: block; font-weight: 600; font-size: 1.0625rem; }
+  .finder figcaption { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); margin-top: var(--s3); font-size: 1rem; line-height: 1.4; color: var(--ink-2); }
+  .finder figcaption span { display: inline-flex; align-items: center; gap: var(--s2); }
+  .finder .key { flex: none; width: 0.75rem; height: 0.75rem; }
+  .finder .key--pick { border-radius: 50%; background: var(--red); }
+  .finder .key--ours { width: 0.625rem; height: 0.625rem; margin-inline: 1px; background: var(--ink); transform: rotate(45deg); }
+  .finder .key--front { width: 1.25rem; height: 0; border-top: 1.5px solid var(--ink); }
+  .finder .key--hollow { border: 1.5px solid #7b838c; border-radius: 50%; }
+
+  .finder .block { margin-top: var(--s8); }
+  .finder .block > h3 { margin-bottom: var(--s4); }
+  .finder .block__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s5); margin-bottom: var(--s4); }
+  .finder .scroll { overflow-x: auto; }
+  .finder table { width: 100%; border-collapse: collapse; font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
+  .finder th { font-weight: 600; text-align: left; white-space: nowrap; }
+  .finder thead th { padding: 0 var(--s4) var(--s2) 0; border-bottom: 1px solid var(--ink); }
+  .finder tbody td { padding: var(--s3) var(--s4) var(--s3) 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  .finder .r { text-align: right; }
+  .finder thead th:last-child, .finder tbody td:last-child { padding-right: 0; }
+
+  .finder .switch { display: flex; border: 1px solid var(--ink); border-radius: var(--radius); }
+  .finder .switch label { position: relative; cursor: pointer; }
+  .finder .switch label + label { border-left: 1px solid var(--ink); }
+  .finder .switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .finder .switch span { display: block; padding: var(--s2) var(--s3); font-size: 1rem; white-space: nowrap; }
+  .finder .switch :checked + span { background: var(--ink); color: var(--paper); }
+  .finder .switch :focus-visible + span { outline: 2px solid var(--red); outline-offset: 3px; }
+
+  .finder .sweep { border-collapse: separate; border-spacing: 2px; font-size: 1rem; min-width: 70rem; table-layout: fixed; }
+  .finder .sweep thead th, .finder .sweep tbody td { padding: var(--s2) var(--s1); border: 0; text-align: center; }
+  .finder .sweep thead th { font-size: 0.9375rem; vertical-align: bottom; }
+  .finder .sweep .corner { position: sticky; left: 0; z-index: 1; background: var(--paper); width: 8.5rem; padding: 0 var(--s3) var(--s2) 0; font-size: 0.9375rem; line-height: 1.25; color: var(--ink-2); vertical-align: bottom; }
+  .finder .sweep tbody th { position: sticky; left: 0; z-index: 1; padding-right: var(--s3); font-size: 0.9375rem; background: var(--paper); }
+  .finder .sweep [data-cell] { background: color-mix(in srgb, var(--ink) var(--shade, 0%), var(--paper)); border-radius: var(--radius); }
+  .finder .sweep .ours { outline: 2px solid var(--ink); outline-offset: -1px; font-weight: 700; }
+  .finder .sweep .best { outline: 3px solid var(--red); outline-offset: -1px; font-weight: 700; }
+  .finder .sweep .check { font-style: italic; }
+  .finder .sweep .off { color: var(--ink-2); background: transparent; text-decoration: line-through; }
+  .finder .sweep .none { color: var(--ink-2); }
+  .finder .sweep abbr { text-decoration: none; }
+
+  .finder .about { margin-top: var(--s6); padding-top: var(--s2); border-top: 1px solid var(--rule); }
+  .finder .about ul { margin: var(--s3) 0 var(--s5); padding-left: var(--s5); max-width: 44rem; font-family: var(--serif); }
+  .finder .about li { margin-bottom: var(--s2); }
+
+  @media (max-width: 60rem) { .finder__top { grid-template-columns: minmax(0, 1fr); gap: var(--s7); } }
+  @media (max-width: 34rem) {
+    .finder .switch { width: 100%; }
+    .finder .switch label { flex: 1 1 auto; text-align: center; }
+    .finder .switch span { padding-inline: var(--s2); font-size: 0.9375rem; }
+    .finder .sweep .corner { width: 6.5rem; }
+  }
+</style>

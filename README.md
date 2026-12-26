@@ -25,6 +25,8 @@ Contact details and the About section live in `src/data/profile.json` (also edit
 
 The home page draws up the first project in the list (lowest **order**) that has a cover photo and key numbers: its numbers become the numbered notes beside the picture. The balloon positions are set in `src/components/Markup.astro` and are tuned for the chassis render.
 
+The tube calculator at the end of the 2027 chassis page reads its results from `src/data/tube-sweep.json`. Replace the numbers there to update it; its wording is in `src/components/TubeFinder.astro`.
+
 ## Warning system
 
 | What | How you hear about it |
